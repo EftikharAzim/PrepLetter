@@ -1,89 +1,148 @@
-// Given a sorted array of integers and a target value, find the indices(1 - based) of two numbers that add up to the target.Assume exactly one solution exists, and you cannot use the same element twice.
+/**
+ * ============================================================================
+ * LeetCode 167: Two Sum II - Input Array Is Sorted
+ * https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/
+ * ============================================================================
+ * 
+ * PROBLEM STATEMENT:
+ * Given a sorted array of integers and a target value, find the indices
+ * (1-based) of two numbers that add up to the target. Assume exactly one
+ * solution exists, and you cannot use the same element twice.
+ * 
+ * ============================================================================
+ * KEY DIFFERENCE FROM TWO SUM I:
+ *   - Array is SORTED → enables O(1) space two-pointer approach
+ *   - Returns 1-based indices (not 0-based)
+ * ============================================================================
+ */
 
 #include <vector>
 #include <unordered_map>
 using namespace std;
 
-/**
- * Find two numbers in a sorted array that sum up to a target.
- * Returns 1-based indices of the pair. Assumes exactly one solution exists.
- * Uses two-pointer approach.
- * 
- * Time Complexity: O(n)
- * - The two pointers move at most n steps combined, with each moving inward once per iteration.
- * - No nested loops or extra passes; single pass through the array.
- * 
- * Space Complexity: O(1)
- * - Uses a constant amount of extra space (left, right, sum variables).
- * 
- * Assumptions:
- * - The input array is sorted in non-decreasing order.
- * - Exactly one solution is guaranteed by the problem statement.
- * - Indices returned are 1-based.
- */
-class Solution
-{
+
+// ═══════════════════════════════════════════════════════════════════════════
+// APPROACH 1: Two Pointer (Optimal for sorted array)
+// ═══════════════════════════════════════════════════════════════════════════
+// 
+// TIME: O(n) — single pass with two pointers
+// SPACE: O(1) — constant extra space
+// 
+// ═══════════════════════════════════════════════════════════════════════════
+
+class SolutionTwoPointer {
 public:
-    vector<int> twoSum(vector<int> &numbers, int target)
-    {
+    vector<int> twoSum(vector<int>& numbers, int target) {
         int left = 0;
         int right = numbers.size() - 1;
 
-        // Use two pointers to find the correct pair
-        while (left < right)
-        {
+        while (left < right) {
             int sum = numbers[left] + numbers[right];
 
             if (sum > target)
-                right--; // Decrease sum
+                right--;
             else if (sum < target)
-                left++; // Increase sum
+                left++;
             else
-                return {left + 1, right + 1}; // Found the pair (1-based)
+                return {left + 1, right + 1};  // 1-based indices
         }
 
-        return {}; // Should not reach here if one solution is guaranteed
+        return {};  // Should not reach here if solution guaranteed
     }
 };
 
-/**
- * Logic and Assumptions:
- * - Iterates through the array, for each number checks if its complement (target - number)
- *   has already been seen (stored in the hash map).
- * - If the complement is found, returns the stored index and the current index (both 1-based).
- * - If not found, stores the current number and its index in the hash map.
- * - Assumes exactly one solution exists.
- * - Input array is not necessarily sorted.
- * - Indices returned are 1-based, as required by the problem.
- *
- * Time Complexity: O(n)
- *   - Single pass through the array.
- *   - Each lookup and insert operation in the hash map is O(1) on average.
- *
- * Space Complexity: O(n)
- *   - Stores up to n elements in the unordered_map in the worst case.
- */
-class Solution
-{
+
+// ═══════════════════════════════════════════════════════════════════════════
+// APPROACH 2: HashMap (Works but doesn't leverage sorted property)
+// ═══════════════════════════════════════════════════════════════════════════
+// 
+// TIME: O(n), SPACE: O(n)
+// 
+// NOTE: This approach works on unsorted arrays too, but wastes the sorted
+// property. Interviewer may push back if you use this first.
+// 
+// ═══════════════════════════════════════════════════════════════════════════
+
+class SolutionHashMap {
 public:
-    vector<int> twoSum(vector<int> &numbers, int target)
-    {
+    vector<int> twoSum(vector<int>& numbers, int target) {
         unordered_map<int, int> seen;
 
-        for (int i = 0; i < numbers.size(); ++i)
-        {
+        for (int i = 0; i < (int)numbers.size(); ++i) {
             int complement = target - numbers[i];
 
-            // If the complement has already been seen, return the 1-based indices
-            if (seen.count(complement))
-            {
-                return {seen[complement] + 1, i + 1};
+            if (seen.count(complement)) {
+                return {seen[complement] + 1, i + 1};  // 1-based indices
             }
 
-            // Store the current number with its index
             seen[numbers[i]] = i;
         }
 
-        return {}; // Should not reach here if one solution is guaranteed
+        return {};
     }
 };
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// INTERVIEW INSIGHTS: TWO SUM II
+// ═══════════════════════════════════════════════════════════════════════════
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ EDGE CASES TO WATCH FOR                                                 │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │ 1. Target is sum of first and last elements                             │
+// │ 2. Two elements only → trivial case                                     │
+// │ 3. Negative numbers in array (two-pointer still works!)                 │
+// │ 4. Duplicate values in array (doesn't affect algorithm)                 │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ RELATED LEETCODE PROBLEMS                                               │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │ LC1:   Two Sum (unsorted, use hashmap)                                  │
+// │ LC15:  3Sum (extends two-pointer)                                       │
+// │ LC16:  3Sum Closest                                                     │
+// │ LC18:  4Sum                                                             │
+// │ LC11:  Container With Most Water (similar two-pointer logic)            │
+// │ LC653: Two Sum IV - Input is a BST                                      │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ COMMON INTERVIEW FOLLOW-UPS                                             │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │ Q: "Why does two-pointer work here?"                                    │
+// │ A: Array is sorted. If sum > target, moving right pointer decreases     │
+// │    sum. If sum < target, moving left pointer increases sum.             │
+// │                                                                         │
+// │ Q: "What if the array wasn't sorted?"                                   │
+// │ A: Use HashMap approach (LC1), or sort first then two-pointer.          │
+// │    Sorting adds O(n log n) overhead.                                    │
+// │                                                                         │
+// │ Q: "What if there are multiple solutions?"                              │
+// │ A: Problem guarantees one solution. For all solutions, continue after   │
+// │    finding first match instead of returning.                            │
+// │                                                                         │
+// │ Q: "Can you use binary search?"                                         │
+// │ A: Yes, fix one element, binary search for complement. O(n log n) time. │
+// │    Two-pointer is better at O(n).                                       │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ QUICK REVISION CHEAT SHEET                                              │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │                                                                         │
+// │ TWO POINTER PATTERN (sorted array):                                     │
+// │   left = 0, right = n-1                                                 │
+// │   while left < right:                                                   │
+// │       sum = arr[left] + arr[right]                                      │
+// │       if sum == target: return [left, right]                            │
+// │       elif sum < target: left++    ← need larger sum                    │
+// │       else: right--                ← need smaller sum                   │
+// │                                                                         │
+// │ WHEN TO USE WHICH:                                                      │
+// │   Sorted array → Two Pointer (O(1) space)                               │
+// │   Unsorted array → HashMap (O(n) space)                                 │
+// │                                                                         │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ═══════════════════════════════════════════════════════════════════════════

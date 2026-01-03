@@ -1,45 +1,32 @@
-/*
-Add Binary - LeetCode 67
-
-Problem Description:
-Given two binary strings a and b, return their sum as a binary string.
-
-Examples:
-Example 1:
-Input: a = "11", b = "1"
-Output: "100"
-Explanation: 11 + 1 = 100 in binary (3 + 1 = 4 in decimal)
-
-Example 2:
-Input: a = "1010", b = "1011"
-Output: "10101"
-Explanation: 1010 + 1011 = 10101 in binary (10 + 11 = 21 in decimal)
-
-Example 3:
-Input: a = "0", b = "0"
-Output: "0"
-
-Constraints:
-• 1 <= a.length, b.length <= 10^4
-• a and b consist only of '0' or '1' characters.
-• Each string does not contain leading zeros except for the zero itself.
-
-Approach: Simulate Binary Addition
-- Process both strings from right to left (least to most significant bit)
-- Maintain a carry for overflow (when sum >= 2)
-- Handle different string lengths gracefully
-- Add remaining carry at the end if needed
-
-Binary Addition Rules:
-• 0 + 0 = 0 (no carry)
-• 0 + 1 = 1 (no carry)  
-• 1 + 0 = 1 (no carry)
-• 1 + 1 = 10 in binary (0 with carry 1)
-• 1 + 1 + 1 (with carry) = 11 in binary (1 with carry 1)
-
-Time Complexity: O(max(n, m)) where n and m are lengths of a and b
-Space Complexity: O(max(n, m)) for the result string
-*/
+/**
+ * ============================================================================
+ * LeetCode 67: Add Binary
+ * https://leetcode.com/problems/add-binary/
+ * ============================================================================
+ * 
+ * PROBLEM STATEMENT:
+ * Given two binary strings a and b, return their sum as a binary string.
+ * 
+ * Examples:
+ *   "11" + "1" = "100"
+ *   "1010" + "1011" = "10101"
+ * 
+ * ============================================================================
+ * APPROACH: Right-to-Left Addition with Carry
+ * ============================================================================
+ * 
+ * INTUITION:
+ *   Same as elementary school addition, but in base 2.
+ *   Process from right to left, maintain carry.
+ *   
+ *   sum = digit_a + digit_b + carry
+ *   result_digit = sum % 2
+ *   carry = sum / 2
+ * 
+ * TIME: O(max(m, n)), SPACE: O(max(m, n)) for result
+ * 
+ * ============================================================================
+ */
 
 #include <string>
 using namespace std;
@@ -47,61 +34,103 @@ using namespace std;
 class Solution {
 public:
     string addBinary(string a, string b) {
-        int i = a.size() - 1;  // Pointer for string a (rightmost bit)
-        int j = b.size() - 1;  // Pointer for string b (rightmost bit)
-        int carry = 0;         // Carry from previous addition
-        string result = "";    // Result string (built right to left)
+        string result = "";
+        int carry = 0;
+        int i = a.size() - 1;
+        int j = b.size() - 1;
         
-        // Process both strings from right to left
-        while (i >= 0 || j >= 0 || carry > 0) {
-            int sum = carry;   // Start with carry from previous iteration
+        while (i >= 0 || j >= 0 || carry) {
+            int sum = carry;
             
-            // Add bit from string a if available
             if (i >= 0) {
-                sum += (a[i] - '0');  // Convert char to int
-                i--;                  // Move to next bit (leftward)
+                sum += a[i] - '0';
+                --i;
             }
-            
-            // Add bit from string b if available
             if (j >= 0) {
-                sum += (b[j] - '0');  // Convert char to int
-                j--;                  // Move to next bit (leftward)
+                sum += b[j] - '0';
+                --j;
             }
             
-            // Calculate result bit and new carry
-            char resultBit = (sum % 2) + '0';  // Current bit: 0 or 1
-            result = resultBit + result;       // Prepend to result (building right to left)
-            carry = sum / 2;                   // New carry: 0 or 1
+            result = char(sum % 2 + '0') + result;
+            carry = sum / 2;
         }
         
         return result;
     }
-    
-    /*
-    Step-by-step example: a = "1010", b = "1011"
-    
-    Initial: i=3, j=3, carry=0, result=""
-    
-    Iteration 1: (rightmost bits)
-    - a[3]='0', b[3]='1' → sum = 0 + 0 + 1 = 1
-    - resultBit = 1, carry = 0 → result = "1"
-    
-    Iteration 2:
-    - a[2]='1', b[2]='1' → sum = 0 + 1 + 1 = 2  
-    - resultBit = 0, carry = 1 → result = "01"
-    
-    Iteration 3:
-    - a[1]='0', b[1]='0' → sum = 1 + 0 + 0 = 1
-    - resultBit = 1, carry = 0 → result = "101"
-    
-    Iteration 4: (leftmost bits)
-    - a[0]='1', b[0]='1' → sum = 0 + 1 + 1 = 2
-    - resultBit = 0, carry = 1 → result = "0101"
-    
-    Iteration 5: (carry remaining)
-    - No more bits, but carry = 1 → sum = 1
-    - resultBit = 1, carry = 0 → result = "10101"
-    
-    Final result: "10101"
-    */
 };
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// INTERVIEW INSIGHTS: ADD BINARY
+// ═══════════════════════════════════════════════════════════════════════════
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ KEY INSIGHT: BINARY ADDITION TRUTH TABLE                                │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │   a   b   carry_in │ sum  carry_out                                     │
+// │   0   0      0     │  0      0                                          │
+// │   0   0      1     │  1      0                                          │
+// │   0   1      0     │  1      0                                          │
+// │   0   1      1     │  0      1                                          │
+// │   1   0      0     │  1      0                                          │
+// │   1   0      1     │  0      1                                          │
+// │   1   1      0     │  0      1                                          │
+// │   1   1      1     │  1      1                                          │
+// │                                                                         │
+// │ Formula: sum = (a + b + carry) % 2, carry = (a + b + carry) / 2         │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ EDGE CASES TO WATCH FOR                                                 │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │ 1. Different length strings                                             │
+// │ 2. One string is "0"                                                    │
+// │ 3. Both strings are "0"                                                 │
+// │ 4. Result has more digits than both inputs (carry at end)               │
+// │ 5. Empty string (treat as "0" or handle separately)                     │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ RELATED LEETCODE PROBLEMS                                               │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │ LC2:   Add Two Numbers (linked list, base 10)                           │
+// │ LC66:  Plus One                                                         │
+// │ LC43:  Multiply Strings                                                 │
+// │ LC415: Add Strings (base 10)                                            │
+// │ LC371: Sum of Two Integers (no + operator, use bit manipulation)        │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ COMMON INTERVIEW FOLLOW-UPS                                             │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │ Q: "Can you do this using bit manipulation (XOR, AND)?"                 │
+// │ A: Only if strings fit in integers. XOR gives sum without carry, AND    │
+// │    shifted left gives carry. Repeat until carry is 0.                   │
+// │                                                                         │
+// │ Q: "What if you can't use + operator?" (LC371)                          │
+// │ A: Use bit manipulation: a ^ b for sum, (a & b) << 1 for carry.         │
+// │    Iterate until carry is 0.                                            │
+// │                                                                         │
+// │ Q: "How would you extend to base N?"                                    │
+// │ A: Same algorithm! Just use % N and / N instead of % 2 and / 2.         │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ QUICK REVISION CHEAT SHEET                                              │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │                                                                         │
+// │ PATTERN:                                                                │
+// │   i = a.size() - 1, j = b.size() - 1                                    │
+// │   carry = 0                                                             │
+// │   while i >= 0 OR j >= 0 OR carry:                                      │
+// │       sum = carry                                                       │
+// │       if i >= 0: sum += a[i--] - '0'                                    │
+// │       if j >= 0: sum += b[j--] - '0'                                    │
+// │       result = char(sum % 2 + '0') + result                             │
+// │       carry = sum / 2                                                   │
+// │                                                                         │
+// │ NOTE: Build string by prepending, or reverse at end.                    │
+// │                                                                         │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ═══════════════════════════════════════════════════════════════════════════

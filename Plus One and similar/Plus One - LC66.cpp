@@ -50,51 +50,124 @@ Time Complexity: O(n) where n is number of digits
 Space Complexity: O(1) extra space (modifies input), O(n) if we count output
 */
 
+/**
+ * ============================================================================
+ * LeetCode 66: Plus One
+ * https://leetcode.com/problems/plus-one/
+ * ============================================================================
+ * 
+ * PROBLEM STATEMENT:
+ * Given a large integer represented as an array of digits, increment the
+ * large integer by one and return the resulting array of digits.
+ * 
+ * Examples:
+ *   [1, 2, 3] → [1, 2, 4]
+ *   [9, 9, 9] → [1, 0, 0, 0]
+ * 
+ * ============================================================================
+ * APPROACH: Right-to-Left Carry Simulation
+ * ============================================================================
+ * 
+ * INTUITION:
+ *   Start from rightmost digit, add 1 with carry.
+ *   If digit < 9: increment and return (no further carry).
+ *   If digit == 9: set to 0, carry continues.
+ *   If all 9s: need to prepend 1.
+ * 
+ * TIME: O(n), SPACE: O(1) or O(n) for the all-9s case
+ * 
+ * ============================================================================
+ */
+
 #include <vector>
 using namespace std;
 
 class Solution {
 public:
     vector<int> plusOne(vector<int>& digits) {
-        // Iterate from the least significant digit (rightmost) to most significant (leftmost)
-        for (int i = digits.size() - 1; i >= 0; --i) {
-            // Case 1: Current digit is less than 9
+        int n = digits.size();
+        
+        // Process from right to left
+        for (int i = n - 1; i >= 0; --i) {
             if (digits[i] < 9) {
-                digits[i] += 1;  // Simply increment and we're done
-                return digits;   // No carry needed, return immediately
+                // No carry needed, just increment and return
+                ++digits[i];
+                return digits;
             }
-            
-            // Case 2: Current digit is 9 - causes carry
-            digits[i] = 0;  // Set current digit to 0 and continue to next iteration
-            // The carry will be handled in the next iteration of the loop
+            // Digit is 9, becomes 0 and carry continues
+            digits[i] = 0;
         }
         
-        // Special Case: All digits were 9 (e.g., [9], [9,9], [9,9,9])
-        // The loop completed without returning, meaning we have a carry out
-        // Need to add a new leading digit 1 (e.g., 999 + 1 = 1000)
+        // If we reach here, all digits were 9 (e.g., 999 → 1000)
         digits.insert(digits.begin(), 1);
         return digits;
     }
-    
-    /*
-    Step-by-step walkthrough for digits = [1,2,9]:
-    
-    i=2: digits[2] = 9
-         9 + 1 = 10, so digits[2] = 0, continue with carry
-         digits = [1,2,0]
-    
-    i=1: digits[1] = 2  
-         2 + 1 = 3 < 10, so digits[1] = 3, return
-         digits = [1,3,0]
-    
-    Result: [1,3,0] (represents 130)
-    
-    Walkthrough for digits = [9,9,9]:
-    
-    i=2: digits[2] = 9 → set to 0, carry → digits = [9,9,0]
-    i=1: digits[1] = 9 → set to 0, carry → digits = [9,0,0]  
-    i=0: digits[0] = 9 → set to 0, carry → digits = [0,0,0]
-    Loop ends without return → insert 1 at beginning
-    Result: [1,0,0,0] (represents 1000)
-    */
 };
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// INTERVIEW INSIGHTS: PLUS ONE
+// ═══════════════════════════════════════════════════════════════════════════
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ ⚠️ CRITICAL EDGE CASE: ALL 9s                                           │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │ Input:  [9, 9, 9]                                                       │
+// │ Output: [1, 0, 0, 0]                                                    │
+// │                                                                         │
+// │ This is the ONLY case where the result has more digits than input!     │
+// │ Must handle this with insert or resize.                                 │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ EDGE CASES TO WATCH FOR                                                 │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │ 1. Single digit [5] → [6]                                               │
+// │ 2. Single 9 [9] → [1, 0]                                                │
+// │ 3. Trailing 9s [1, 2, 9] → [1, 3, 0]                                    │
+// │ 4. All 9s [9, 9, 9] → [1, 0, 0, 0]                                      │
+// │ 5. No carry needed [1, 2, 3] → [1, 2, 4]                                │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ RELATED LEETCODE PROBLEMS                                               │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │ LC2:   Add Two Numbers (linked list)                                    │
+// │ LC67:  Add Binary                                                       │
+// │ LC43:  Multiply Strings                                                 │
+// │ LC415: Add Strings                                                      │
+// │ LC369: Plus One Linked List (premium)                                   │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ COMMON INTERVIEW FOLLOW-UPS                                             │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │ Q: "What about adding k instead of 1?"                                  │
+// │ A: Same logic but start with carry = k, not 1. Process digit by digit.  │
+// │                                                                         │
+// │ Q: "How would you do this with a linked list?"                          │
+// │ A: Reverse list, process like array, reverse back. Or use recursion.    │
+// │    (LC369: Plus One Linked List)                                        │
+// │                                                                         │
+// │ Q: "Why insert at beginning vs resize + shift?"                         │
+// │ A: Insert is cleaner. For all-9s, you could also: set all to 0, resize  │
+// │    to n+1, set first digit to 1.                                        │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ QUICK REVISION CHEAT SHEET                                              │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │                                                                         │
+// │ PATTERN:                                                                │
+// │   for i from n-1 to 0:                                                  │
+// │       if digits[i] < 9:                                                 │
+// │           digits[i]++                                                   │
+// │           return digits    ← early return, no carry                     │
+// │       digits[i] = 0        ← was 9, now 0, carry continues              │
+// │   insert 1 at front        ← all 9s case                                │
+// │                                                                         │
+// │ MEMORY TRICK: "If not 9, increment and done. If 9, zero and continue."  │
+// │                                                                         │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ═══════════════════════════════════════════════════════════════════════════

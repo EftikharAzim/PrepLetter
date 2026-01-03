@@ -32,15 +32,13 @@ Constraints:
 • 1 <= s.length, t.length <= 200
 • s and t only contain lowercase letters and '#' characters.
 
-Approach: Stack Simulation
-- Use two stacks to simulate the typing process
-- For each character:
-  - If it's '#' and stack is not empty: pop (backspace)
-  - If it's not '#': push to stack
-- Compare final stacks for equality
+============================================================================
+APPROACH 1: Stack Simulation
+============================================================================
 
-Time Complexity: O(n + m) where n and m are lengths of s and t
-Space Complexity: O(n + m) for the stacks
+TIME: O(n + m), SPACE: O(n + m)
+
+============================================================================
 */
 
 #include <stack>
@@ -51,46 +49,92 @@ public:
     bool backspaceCompare(string s, string t) {
         stack<char> stk1, stk2;
         
-        // Process string s: simulate typing with backspaces
-        for(int i = 0; i < (int)s.size(); ++i) {
-            if(s[i] == '#' && !stk1.empty()) {
-                stk1.pop();  // Backspace: remove last character
+        for (int i = 0; i < (int)s.size(); ++i) {
+            if (s[i] == '#' && !stk1.empty()) {
+                stk1.pop();
             }
-            else if(s[i] != '#') {
-                stk1.push(s[i]);  // Regular character: add to result
+            else if (s[i] != '#') {
+                stk1.push(s[i]);
             }
-            // Note: If s[i] == '#' and stack is empty, do nothing (can't backspace empty text)
         }
 
-        // Process string t: simulate typing with backspaces
-        for(int i = 0; i < (int)t.size(); ++i) {
-            if(t[i] == '#' && !stk2.empty()) {
-                stk2.pop();  // Backspace: remove last character
+        for (int i = 0; i < (int)t.size(); ++i) {
+            if (t[i] == '#' && !stk2.empty()) {
+                stk2.pop();
             }
-            else if(t[i] != '#') {
-                stk2.push(t[i]);  // Regular character: add to result
+            else if (t[i] != '#') {
+                stk2.push(t[i]);
             }
-            // Note: If t[i] == '#' and stack is empty, do nothing (can't backspace empty text)
         }
         
-        // Compare final results: stacks have built-in equality operator
         return stk1 == stk2;
     }
-    
-    /*
-    Alternative approaches to consider:
-    
-    1. String Building Approach (O(n+m) time, O(n+m) space):
-       - Build final strings instead of using stacks
-       - Compare strings directly
-    
-    2. Two Pointer Approach (O(n+m) time, O(1) space):
-       - Process strings from right to left
-       - Skip characters that would be backspaced
-       - Compare character by character without extra space
-       
-    3. Recursive Approach:
-       - Recursively process each string
-       - Handle backspaces during recursion
-    */
 };
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// INTERVIEW INSIGHTS: BACKSPACE STRING COMPARE
+// ═══════════════════════════════════════════════════════════════════════════
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ EDGE CASES TO WATCH FOR                                                 │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │ 1. Backspace on empty string → stays empty, no error                    │
+// │ 2. More backspaces than characters → final string is empty              │
+// │ 3. No backspaces → compare strings directly                             │
+// │ 4. All backspaces → both become empty                                   │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ RELATED LEETCODE PROBLEMS                                               │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │ LC20:   Valid Parentheses (same stack pattern)                          │
+// │ LC1047: Remove All Adjacent Duplicates (similar stack pattern)          │
+// │ LC71:   Simplify Path (stack for path navigation)                       │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ ⭐ IMPORTANT: O(1) SPACE FOLLOW-UP                                      │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │ Interviewer will likely ask: "Can you solve with O(1) space?"           │
+// │                                                                         │
+// │ YES! Use two-pointer approach from RIGHT TO LEFT:                       │
+// │   1. Start from end of both strings                                     │
+// │   2. Count backspaces, skip cancelled characters                        │
+// │   3. Compare remaining characters                                       │
+// │                                                                         │
+// │ See Backspace String Compare - Alternatives.cpp for implementation      │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ COMMON INTERVIEW FOLLOW-UPS                                             │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │ Q: "Why process from right to left for O(1) space?"                     │
+// │ A: Backspace affects PREVIOUS character. Going right-to-left lets us    │
+// │    count backspaces before seeing the characters they cancel.           │
+// │                                                                         │
+// │ Q: "What's the trade-off between approaches?"                           │
+// │ A: Stack: O(n+m) space but simpler. Two-pointer: O(1) space but more    │
+// │    complex logic.                                                       │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ QUICK REVISION CHEAT SHEET                                              │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │                                                                         │
+// │ STACK APPROACH:                                                         │
+// │   for each char:                                                        │
+// │       if '#' and stack not empty: pop                                   │
+// │       elif not '#': push                                                │
+// │   compare final stacks                                                  │
+// │                                                                         │
+// │ O(1) SPACE (two-pointer from right):                                    │
+// │   while i >= 0 or j >= 0:                                               │
+// │       i = findNextValidChar(s, i)  # skip cancelled chars               │
+// │       j = findNextValidChar(t, j)                                       │
+// │       if chars don't match: return False                                │
+// │       i--, j--                                                          │
+// │                                                                         │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ═══════════════════════════════════════════════════════════════════════════

@@ -30,17 +30,21 @@ Constraints:
 • 1 <= s.length <= 10^5
 • s consists of lowercase English letters only.
 
-Approach: Stack-like String Building
-- Use a result string as a stack
-- For each character:
-  - If result is not empty AND top character equals current: remove top (duplicate found)
-  - Otherwise: add current character to result
-- Continue until all characters processed
+============================================================================
+APPROACH: Stack-like String Building
+============================================================================
 
-Time Complexity: O(n) where n is the length of string s
-Space Complexity: O(n) for the result string (which also serves as our stack)
+INTUITION:
+  - Use result string as a stack
+  - If current char matches top of "stack": remove (duplicate found)
+  - Otherwise: add current char
 
-Key Insight: This is similar to balanced parentheses, but with duplicate removal instead!
+This is essentially the same pattern as Valid Parentheses, but matching
+identical adjacent characters instead of bracket pairs!
+
+TIME: O(n), SPACE: O(n)
+
+============================================================================
 */
 
 #include <string>
@@ -49,49 +53,79 @@ using namespace std;
 class Solution {
 public:
     string removeDuplicates(string s) {
-        string res;  // Acts as both result and stack
+        string res;
         
-        // Process each character in the input string
-        for (int i = 0; i < s.size(); ++i) {
-            // Check if current character matches the top of our "stack"
+        for (int i = 0; i < (int)s.size(); ++i) {
             if (!res.empty() && res.back() == s[i]) {
-                res.pop_back();  // Remove duplicate pair
+                res.pop_back();
             } else {
-                res.push_back(s[i]);  // Add character to result
+                res.push_back(s[i]);
             }
         }
         
-        return res;  // Return the final string with all duplicates removed
+        return res;
     }
-    
-    /*
-    Alternative implementation using explicit stack:
-    
-    string removeDuplicates(string s) {
-        stack<char> stk;
-        for (char c : s) {
-            if (!stk.empty() && stk.top() == c) {
-                stk.pop();
-            } else {
-                stk.push(c);
-            }
-        }
-        
-        string result = "";
-        while (!stk.empty()) {
-            result = stk.top() + result;
-            stk.pop();
-        }
-        return result;
-    }
-    
-    Step-by-step example: s = "abbaca"
-    i=0: 'a' → res="" → add 'a' → res="a"
-    i=1: 'b' → res="a", 'b' != 'a' → add 'b' → res="ab" 
-    i=2: 'b' → res="ab", 'b' == 'b' → remove → res="a"
-    i=3: 'a' → res="a", 'a' == 'a' → remove → res=""
-    i=4: 'c' → res="" → add 'c' → res="c"
-    i=5: 'a' → res="c", 'a' != 'c' → add 'a' → res="ca"
-    Final: "ca"
-    */
 };
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// INTERVIEW INSIGHTS: REMOVE ALL ADJACENT DUPLICATES
+// ═══════════════════════════════════════════════════════════════════════════
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ KEY INSIGHT: SAME PATTERN AS VALID PARENTHESES                          │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │ Valid Parentheses: match opening/closing brackets                       │
+// │ Remove Duplicates: match identical adjacent characters                  │
+// │                                                                         │
+// │ Both use stack pattern: push, check top, pop if match                   │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ EDGE CASES TO WATCH FOR                                                 │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │ 1. Empty string → return empty                                          │
+// │ 2. No duplicates → return original string                               │
+// │ 3. All characters pair up → return empty ("aabb" → "")                  │
+// │ 4. Chain reaction ("abba" → "aa" → "")                                  │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ RELATED LEETCODE PROBLEMS                                               │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │ LC20:   Valid Parentheses (same stack pattern!)                         │
+// │ LC844:  Backspace String Compare (similar stack pattern)                │
+// │ LC1209: Remove All Adjacent Duplicates in String II (k duplicates)      │
+// │ LC316:  Remove Duplicate Letters (different! uses greedy stack)         │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ COMMON INTERVIEW FOLLOW-UPS                                             │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │ Q: "What about removing k adjacent duplicates?" (LC1209)                │
+// │ A: Track count with each character on stack. Pop when count reaches k.  │
+// │    Use stack<pair<char, int>> to store (character, count).              │
+// │                                                                         │
+// │ Q: "Why use string instead of explicit stack?"                          │
+// │ A: string has push_back/pop_back → acts as stack. Avoids reversing.     │
+// │    Also more cache-friendly than std::stack.                            │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ QUICK REVISION CHEAT SHEET                                              │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │                                                                         │
+// │ PATTERN (use string as stack):                                          │
+// │   result = ""                                                           │
+// │   for char in s:                                                        │
+// │       if result not empty AND result[-1] == char:                       │
+// │           result.pop_back()  ← duplicate pair found                     │
+// │       else:                                                             │
+// │           result.push_back(char)                                        │
+// │   return result                                                         │
+// │                                                                         │
+// │ MEMORY TRICK: "Same as Valid Parentheses, but matching same chars"      │
+// │                                                                         │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ═══════════════════════════════════════════════════════════════════════════

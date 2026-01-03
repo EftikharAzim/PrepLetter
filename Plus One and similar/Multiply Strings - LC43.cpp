@@ -20,102 +20,155 @@ Explanation: 123 × 456 = 56088
 Example 3:
 Input: num1 = "0", num2 = "0"
 Output: "0"
+/**
+ * ============================================================================
+ * LeetCode 43: Multiply Strings
+ * https://leetcode.com/problems/multiply-strings/
+ * ============================================================================
+ * 
+ * PROBLEM STATEMENT:
+ * Given two non-negative integers represented as strings, return the product
+ * of the two numbers, also represented as a string.
+ * 
+ * You cannot use any built-in BigInteger library or convert inputs to integers.
+ * 
+ * Examples:
+ *   "2" × "3" = "6"
+ *   "123" × "456" = "56088"
+ * 
+ * ============================================================================
+ * APPROACH: Grade School Multiplication
+ * ============================================================================
+ * 
+ * KEY INSIGHT: Position Mapping
+ *   When multiplying num1[i] by num2[j]:
+ *   - The result contributes to positions (i + j) and (i + j + 1)
+ *   - Position (i + j + 1) gets the ones digit
+ *   - Position (i + j) gets the carry (tens digit)
+ * 
+ * Example: 123 × 456
+ *       1  2  3    (indices 0, 1, 2)
+ *     × 4  5  6    (indices 0, 1, 2)
+ *     ---------
+ *     Result array of length m + n
+ * 
+ * TIME: O(m × n), SPACE: O(m + n)
+ * 
+ * ============================================================================
+ */
 
-Constraints:
-• 1 <= num1.length, num2.length <= 200
-• num1 and num2 consist of digits only.
-• Both num1 and num2 do not contain any leading zero, except the number 0 itself.
-
-Approach: Simulate Manual Multiplication
-- Use the grade-school multiplication algorithm
-- For numbers of length n and m, result can have at most n+m digits
-- Each digit multiplication contributes to specific positions in result
-- Handle carry propagation after all multiplications
-
-Key Insight: Position Mapping
-- When multiplying digit at position i in num1 with digit at position j in num2
-- The result contributes to positions (i+j) and (i+j+1) in the final answer
-- Position (i+j) gets the carry, position (i+j+1) gets the remainder
-
-Time Complexity: O(n × m) where n and m are lengths of input strings
-Space Complexity: O(n + m) for the result array
-*/
-
-#include <vector>
 #include <string>
+#include <vector>
 using namespace std;
 
 class Solution {
 public:
     string multiply(string num1, string num2) {
-        int n = num1.size();
-        int m = num2.size();
+        int m = num1.size();
+        int n = num2.size();
         
-        // Edge case: if either number is "0"
-        if (num1 == "0" || num2 == "0") {
-            return "0";
-        }
+        // Result can have at most m + n digits
+        vector<int> result(m + n, 0);
         
-        // Result can have at most n+m digits
-        vector<int> result(n + m, 0);
-        
-        // Multiply each digit of num1 with each digit of num2
-        for (int i = n - 1; i >= 0; --i) {           // Process num1 from right to left
-            for (int j = m - 1; j >= 0; --j) {       // Process num2 from right to left
-                // Multiply current digits
+        // Multiply each digit from right to left
+        for (int i = m - 1; i >= 0; --i) {
+            for (int j = n - 1; j >= 0; --j) {
                 int mul = (num1[i] - '0') * (num2[j] - '0');
+                int p1 = i + j;      // Carry position
+                int p2 = i + j + 1;  // Current digit position
                 
-                // Add to existing value at position (i+j+1) - this handles overlapping products
-                int sum = result[i + j + 1] + mul;
+                int sum = mul + result[p2];
                 
-                // Store the ones digit at current position
-                result[i + j + 1] = sum % 10;
-                
-                // Add carry to the next higher position
-                result[i + j] += sum / 10;
+                result[p2] = sum % 10;
+                result[p1] += sum / 10;
             }
         }
         
         // Convert result array to string, skipping leading zeros
-        string res = "";
-        bool leadingZero = true;
-        
-        for (int i = 0; i < n + m; ++i) {
-            if (leadingZero && result[i] == 0) {
-                continue;  // Skip leading zeros
+        string str = "";
+        for (int num : result) {
+            if (!(str.empty() && num == 0)) {
+                str += to_string(num);
             }
-            leadingZero = false;  // Found first non-zero digit
-            res += (result[i] + '0');  // Convert digit to character
         }
         
-        // Handle the case where result is "0" (shouldn't happen due to edge case check above)
-        return res.empty() ? "0" : res;
+        return str.empty() ? "0" : str;
     }
-    
-    /*
-    Position mapping example for "123" × "45":
-    
-    Positions in result array:  0  1  2  3  4
-    
-    When i=2, j=1: multiply 3×4
-    - mul = 12
-    - goes to positions (2+1+1)=4 and (2+1)=3
-    - result[4] += 12%10 = 2, result[3] += 12/10 = 1
-    
-    When i=2, j=0: multiply 3×5  
-    - mul = 15
-    - goes to positions (2+0+1)=3 and (2+0)=2
-    - result[3] += 15%10 = 5, result[2] += 15/10 = 1
-    
-    And so on for all digit pairs...
-    
-    Visual representation:
-        1 2 3
-      ×   4 5
-      -------
-        6 1 5  (123 × 5)
-    + 4 9 2 0  (123 × 4, shifted)
-    ---------
-      5 5 3 5
-    */
 };
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// INTERVIEW INSIGHTS: MULTIPLY STRINGS
+// ═══════════════════════════════════════════════════════════════════════════
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ KEY INSIGHT: POSITION MAPPING FORMULA                                   │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │                                                                         │
+// │     i = 0  1  2         Example: 123 × 45                               │
+// │         1  2  3                                                         │
+// │     ×   4  5            j = 0  1                                        │
+// │     ───────────                                                         │
+// │         5 10 15   ← 3×5, 2×5, 1×5 contribute to positions j+i+1         │
+// │      4  8 12      ← 3×4, 2×4, 1×4 contribute to positions j+i+1         │
+// │                                                                         │
+// │ num1[i] × num2[j] contributes to result[i+j+1] (ones) and result[i+j]   │
+// │                                                                         │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ EDGE CASES TO WATCH FOR                                                 │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │ 1. Either input is "0" → result is "0"                                  │
+// │ 2. Leading zeros in result → must skip them                             │
+// │ 3. Single digit multiplication                                          │
+// │ 4. Very large numbers (the whole point of this problem!)                │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ RELATED LEETCODE PROBLEMS                                               │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │ LC66:  Plus One                                                         │
+// │ LC67:  Add Binary                                                       │
+// │ LC415: Add Strings                                                       │
+// │ LC2:   Add Two Numbers                                                  │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ COMMON INTERVIEW FOLLOW-UPS                                             │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │ Q: "Can you do better than O(m × n)?"                                   │
+// │ A: Yes! Karatsuba algorithm achieves O(n^1.585). Even faster algorithms │
+// │    exist (Toom-Cook, FFT-based) but are complex for interviews.         │
+// │                                                                         │
+// │ Q: "Why not convert to int and multiply?"                               │
+// │ A: Numbers can be arbitrarily large (thousands of digits), exceeding    │
+// │    int, long, or even long long capacity.                               │
+// │                                                                         │
+// │ Q: "Explain the position formula i + j + 1"                             │
+// │ A: If num1 has m digits and num2 has n digits, result has at most m+n   │
+// │    digits. Digit at index i from num1 and j from num2 (0-indexed from   │
+// │    left) represents values 10^(m-1-i) and 10^(n-1-j). Product goes to   │
+// │    position (m-1-i)+(n-1-j) from right, which is i+j+1 from left.       │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ QUICK REVISION CHEAT SHEET                                              │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │                                                                         │
+// │ PATTERN:                                                                │
+// │   result = array of size (m + n), all zeros                             │
+// │   for i from m-1 to 0:                                                  │
+// │       for j from n-1 to 0:                                              │
+// │           mul = digit1 × digit2                                         │
+// │           p1, p2 = i+j, i+j+1                                           │
+// │           sum = mul + result[p2]                                        │
+// │           result[p2] = sum % 10                                         │
+// │           result[p1] += sum / 10                                        │
+// │   skip leading zeros, return as string                                  │
+// │                                                                         │
+// │ MEMORY TRICK: "Multiply at i,j → store at i+j and i+j+1"                │
+// │                                                                         │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ═══════════════════════════════════════════════════════════════════════════

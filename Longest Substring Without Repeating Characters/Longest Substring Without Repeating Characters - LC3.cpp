@@ -29,17 +29,23 @@ Constraints:
 • 0 <= s.length <= 5 * 10^4
 • s consists of English letters, digits, symbols and spaces.
 
-Approach: Sliding Window with HashMap
-- Use two pointers (i, j) to maintain a sliding window
-- HashMap stores the most recent index of each character
-- When duplicate found: move left pointer to avoid repetition
-- Track maximum window size seen so far
+============================================================================
+APPROACH: Sliding Window with HashMap
+============================================================================
 
-Key Insight: When we find a duplicate character, we don't need to move the left pointer
-one by one. We can directly jump to the position after the previous occurrence.
+INTUITION:
+  - Use two pointers (left, right) to maintain a sliding window
+  - HashMap stores the most recent index of each character
+  - When duplicate found: move left pointer to skip past the duplicate
+  - Track maximum window size seen so far
 
-Time Complexity: O(n) where n is the length of string s
-Space Complexity: O(min(m, n)) where m is the character set size
+KEY INSIGHT: When we find a duplicate character, we don't need to move
+the left pointer one by one. We can jump directly to the position
+after the previous occurrence.
+
+TIME: O(n), SPACE: O(min(m, n)) where m is the character set size
+
+============================================================================
 */
 
 #include <unordered_map>
@@ -50,49 +56,130 @@ using namespace std;
 class Solution {
 public:
     int lengthOfLongestSubstring(string s) {
-        unordered_map<char, int> charIndex;  // Maps character to its most recent index
-        int left = 0;      // Left pointer of sliding window
-        int right = 0;     // Right pointer of sliding window  
+        unordered_map<char, int> charIndex;
+        int left = 0;
+        int right = 0;
         int n = s.size();
-        int maxLength = 0; // Maximum length found so far
+        int maxLength = 0;
         
-        // Expand the sliding window by moving right pointer
         while (right < n) {
             char currentChar = s[right];
             
-            // If character is seen before AND it's within current window
+            // If character seen before AND within current window
             if (charIndex.count(currentChar) && charIndex[currentChar] >= left) {
-                // Move left pointer to position after the duplicate
+                // Move left pointer past the duplicate
                 left = charIndex[currentChar] + 1;
             }
             
-            // Update the most recent index of current character
+            // Update most recent index of current character
             charIndex[currentChar] = right;
             
-            // Update maximum length if current window is larger
+            // Update maximum length
             maxLength = max(maxLength, right - left + 1);
             
-            // Move right pointer to expand window
             right++;
         }
         
         return maxLength;
     }
-    
-    /*
-    Step-by-step walkthrough for s = "abcabcbb":
-    
-    Window: [left, right], Current substring, Action
-    
-    right=0, char='a': window=[0,0], "a", maxLen=1
-    right=1, char='b': window=[0,1], "ab", maxLen=2  
-    right=2, char='c': window=[0,2], "abc", maxLen=3
-    right=3, char='a': 'a' seen at index 0, window=[1,3], "bca", maxLen=3
-    right=4, char='b': 'b' seen at index 1, window=[2,4], "cab", maxLen=3
-    right=5, char='c': 'c' seen at index 2, window=[3,5], "abc", maxLen=3
-    right=6, char='b': 'b' seen at index 4, window=[5,6], "cb", maxLen=3
-    right=7, char='b': 'b' seen at index 6, window=[7,7], "b", maxLen=3
-    
-    Final answer: 3
-    */
 };
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// INTERVIEW INSIGHTS: LONGEST SUBSTRING WITHOUT REPEATING CHARACTERS
+// ═══════════════════════════════════════════════════════════════════════════
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ ⭐ KEY INSIGHT: THE SLIDING WINDOW PATTERN                              │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │ This is THE classic sliding window problem. Master this and you can    │
+// │ solve most sliding window variations!                                   │
+// │                                                                         │
+// │ Pattern:                                                                │
+// │   1. Expand window by moving right pointer                              │
+// │   2. When constraint violated → shrink window from left                 │
+// │   3. Track the answer (max/min window size)                             │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ EDGE CASES TO WATCH FOR                                                 │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │ 1. Empty string → return 0                                              │
+// │ 2. All same characters "aaaa" → return 1                                │
+// │ 3. All unique characters "abcd" → return length of string               │
+// │ 4. Single character "a" → return 1                                      │
+// │ 5. Spaces and special characters → same logic applies                   │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ RELATED LEETCODE PROBLEMS                                               │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │ LC76:  Minimum Window Substring (hard sliding window)                   │
+// │ LC438: Find All Anagrams in a String                                    │
+// │ LC567: Permutation in String                                            │
+// │ LC424: Longest Repeating Character Replacement                          │
+// │ LC159: Longest Substring with At Most Two Distinct Chars (premium)      │
+// │ LC340: Longest Substring with At Most K Distinct Chars (premium)        │
+// │ LC1004: Max Consecutive Ones III                                        │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ COMMON INTERVIEW FOLLOW-UPS                                             │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │ Q: "What if we need to allow at most K repeating characters?"           │
+// │ A: Modify condition: shrink window when count[char] > K.                │
+// │                                                                         │
+// │ Q: "What if we need to return the substring, not just length?"          │
+// │ A: Track start index when updating maxLength. Return s.substr(start,len)│
+// │                                                                         │
+// │ Q: "Can you do this with O(1) space?"                                   │
+// │ A: Yes! If charset is ASCII, use int[128] array instead of HashMap.     │
+// │    Store index+1 (0 means unseen). This gives constant space.           │
+// │                                                                         │
+// │ Q: "Why check charIndex[currentChar] >= left?"                          │
+// │ A: Old index might be from before current window. We only care about    │
+// │    duplicates within our current window.                                │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ OPTIMIZATION: ARRAY-BASED APPROACH                                      │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │                                                                         │
+// │ int lengthOfLongestSubstring(string s) {                                │
+// │     int last[128];  // ASCII characters                                 │
+// │     memset(last, -1, sizeof(last));                                     │
+// │     int left = 0, maxLen = 0;                                           │
+// │                                                                         │
+// │     for (int right = 0; right < s.size(); right++) {                    │
+// │         if (last[s[right]] >= left)                                     │
+// │             left = last[s[right]] + 1;                                  │
+// │         last[s[right]] = right;                                         │
+// │         maxLen = max(maxLen, right - left + 1);                         │
+// │     }                                                                   │
+// │     return maxLen;                                                      │
+// │ }                                                                       │
+// │                                                                         │
+// │ This is faster due to O(1) array access vs HashMap overhead.            │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │ QUICK REVISION CHEAT SHEET                                              │
+// ├─────────────────────────────────────────────────────────────────────────┤
+// │                                                                         │
+// │ PATTERN:                                                                │
+// │   map = {}  // char → last index                                        │
+// │   left = 0, maxLen = 0                                                  │
+// │   for right in range(len(s)):                                           │
+// │       if s[right] in map AND map[s[right]] >= left:                     │
+// │           left = map[s[right]] + 1  ← jump past duplicate               │
+// │       map[s[right]] = right                                             │
+// │       maxLen = max(maxLen, right - left + 1)                            │
+// │                                                                         │
+// │ MEMORY TRICKS:                                                          │
+// │   • "Expand right, shrink left when duplicate"                          │
+// │   • "Store index, not just seen flag"                                   │
+// │   • "Check if duplicate is within current window"                       │
+// │                                                                         │
+// └─────────────────────────────────────────────────────────────────────────┘
+//
+// ═══════════════════════════════════════════════════════════════════════════
