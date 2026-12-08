@@ -1,0 +1,21 @@
+# Compiled C++ output
+*.o
+*.obj
+*.out
+a.out
+*.exe
+
+# Common local binary names (compiled solutions with no extension)
+sol
+main
+test
+run
+
+# Build dirs
+build/
+cmake-build-*/
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
